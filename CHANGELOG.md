@@ -44,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ruff format` — and it carried three advisories.
 
 ### Fixed
+- Apply the configured experiment seed at startup to Python, NumPy, Torch, and
+  CUDA for repeatable scientific metrics and adapted checkpoints
 - `WandBLogger.url` called `Run.get_url()`, which wandb removed in the upgrade to 0.30; it
   raised `AttributeError`. It now reads the `Run.url` property, which exists across the whole
   supported range (`wandb>=0.22.0`).
