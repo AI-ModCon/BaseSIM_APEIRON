@@ -73,6 +73,7 @@ From the project root:
 uv run python -m src.main --config examples/mnist/mnist.toml
 uv run python -m src.main --config examples/cifar/cifar10_vit.toml
 uv run python -m src.main --config examples/imagenet/imagenet_vit.toml  # requires ImageNet data at data.path
+uv run python -m src.main --config examples/slac_fel/slac-fel-tutorial.toml --set data.path=/path/to/fel-tutorial-data
 ```
 
 ## Metrics Logging

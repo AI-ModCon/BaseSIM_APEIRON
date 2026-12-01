@@ -18,9 +18,11 @@ uv run python -m src.main --config <path_to_toml>
 | [`mnist/`](mnist/README.md) | `mnist` | 3-layer CNN (`Cnn`, ~1M params) | Simulated: cumulative random affine per stream window | Auto-downloaded to `./data` | Yes — CPU is fine |
 | [`cifar/`](cifar/README.md) | `cifar10` | ViT-B/16 or VGG-11 (`VisionModelCifar`) | Simulated: random affine per stream window | Auto-downloaded to `./data` | GPU strongly recommended |
 | [`imagenet/`](imagenet/README.md) | `imagenet` | ViT-B/16 (`VisionModelImageNet`) | Simulated: cumulative random affine per stream window | **You provide** ILSVRC-2012 in `ImageFolder` layout | No — multi-GPU scale |
+| [`slac_fel/`](slac_fel/README.md) | `slac-fel` | Pretrained fully connected surrogate | Measured: chronological accelerator operating regimes | **You provide** the focused 14-file FEL subset | Yes — CPU is fine |
 
-**Start with `mnist/`.** It is the only example that ships a pretrained
-checkpoint, downloads its own data, and finishes in minutes on CPU.
+**Start with `mnist/`** for the simplest self-contained workflow. It
+downloads its own data and finishes in minutes on CPU. Use `slac_fel/`
+for a measured scientific stream after obtaining the focused dataset.
 
 ## How an Example Is Wired Up
 
@@ -39,14 +41,12 @@ An example becomes runnable through three pieces:
 To add your own, mirror the MNIST layout and add a branch to `get_example()`.
 See [`docs/model_harness.md`](../docs/model_harness.md) for the full contract.
 
-## How Drift Is Simulated
+## Where Drift Comes From
 
-None of these datasets drift on their own, so each harness manufactures drift the
-same way: `update_data_stream()` draws a seeded random affine transform
-(rotation / scale / shear / translation) and rebuilds the train, validation, and
-stream loaders through it. Every time the stream is exhausted, another transform
-is drawn, so the input distribution keeps moving away from what the model was
-trained on and monitored accuracy degrades.
+The computer-vision datasets do not drift on their own, so their harnesses
+manufacture drift with seeded random affine transforms (rotation, scale,
+shear, and translation). Each transform rebuilds the train, validation,
+and stream loaders, causing the monitored input distribution to change.
 
 MNIST and ImageNet **compose** the whole history of transforms (drift accumulates
 and gets progressively worse); CIFAR applies only the most recent one (each
@@ -55,6 +55,10 @@ the same convention — MNIST replays *every* prior regime, CIFAR replays only t
 immediately preceding one.
 
 The number of windows is capped by `[drift_detection] max_stream_updates`.
+
+The SLAC-FEL example instead consumes chronological accelerator observations.
+Its drift signals arise from changes in the measured surrogate error, not from
+synthetic input transformations.
 
 ## What Every Run Produces
 
