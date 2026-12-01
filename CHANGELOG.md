@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Reproducible SLAC-FEL scientific example with a focused drift-adaptation tutorial, pretrained model and scalers, replay figure, documentation, and tests
 - Community health files: `CONTRIBUTING.md` (including guidelines for AI/LLM-assisted
   contributions), `CODE_OF_CONDUCT.md`, `SECURITY.md`, and this changelog
 - GitHub issue templates for bug reports and feature requests
